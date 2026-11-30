@@ -41,11 +41,11 @@ namespace FleshEater
 
             if (role.HasValue)
             {
-                Plugin.Debug($"[tier] 记录尸体标签 {corpse.PlayerProfileID} -> {role.Value} ({TierOf(role.Value)})");
+                Plugin.Debug($"[tier] corpse role {corpse.PlayerProfileID} -> {role.Value} ({TierOf(role.Value)})");
             }
             else
             {
-                Plugin.Debug($"[tier] 尸体 {corpse.PlayerProfileID} 无标签，结算时按阵营兜底。");
+                Plugin.Debug($"[tier] corpse {corpse.PlayerProfileID} has no role, will fall back to side at payout.");
             }
         }
 
@@ -95,7 +95,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[tier] WildSpawnTypeExtension 调用失败，按阵营兜底: " + ex.Message);
+                Plugin.Debug("[tier] WildSpawnTypeExtension call failed, falling back to side: " + ex.Message);
             }
 
             return CorpseTier.Scav;

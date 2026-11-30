@@ -92,12 +92,12 @@ namespace FleshEater
 
                 try
                 {
-                    Plugin.Print("[eat] 已吃掉的尸体被重新创建（多半是 bot 在摸），再次清除。");
+                    Plugin.Print("[eat] an already-eaten corpse was recreated (a bot probably touched it), removing it again.");
                     RemoveCorpse(corpse);
                 }
                 catch (Exception ex)
                 {
-                    Plugin.Debug("[eat] 清理重建尸体失败: " + ex.Message);
+                    Plugin.Debug("[eat] removing the recreated corpse failed: " + ex.Message);
                 }
             }
 
@@ -139,7 +139,7 @@ namespace FleshEater
             {
                 // 引导没能起起来时必须回滚，否则 IsBusy 永久 true 会让整个 mod 再也不出手。
                 IsBusy = false;
-                Plugin.Print("[eat] 启动进食引导失败: " + ex.Message);
+                Plugin.Print("[eat] starting the eat channel failed: " + ex.Message);
             }
         }
 
@@ -153,7 +153,7 @@ namespace FleshEater
                     if (_host._channeling)
                     {
                         _host.Stop(null);
-                        Plugin.Debug("[eat] 换局，进食已收尾。");
+                        Plugin.Debug("[eat] raid changed, channel closed.");
                     }
 
                     _host._channeling = false;
@@ -231,7 +231,7 @@ namespace FleshEater
             {
                 // Lock 之后只有 EatHud 是「可能抛」的：一旦它在这一步抛了，玩家已经被锁住、
                 // 却看不到进度条。这里显式收尾，避免「冻住 + 无反馈」的最坏体验。
-                Plugin.Print("[eat] 启动进食引导中途失败，已回滚: " + ex.Message);
+                Plugin.Print("[eat] eat channel failed during start, rolled back: " + ex.Message);
                 Stop(null);
                 return;
             }
@@ -285,8 +285,8 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Print("[eat] 进食过程异常，已中止: " + ex);
-                Stop("异常");
+                Plugin.Print("[eat] eating threw, aborted: " + ex);
+                Stop("error");
             }
         }
 
@@ -416,7 +416,7 @@ namespace FleshEater
             if (reason != null)
             {
                 // 取消原因走字典（log.* 键），其它内部原因保持原文方便排查。
-                Plugin.Print(reason.StartsWith("log.") ? Loc.Get(reason) : "[eat] 中断：" + reason + "，尸体保留。");
+                Plugin.Print(reason.StartsWith("log.") ? Loc.Get(reason) : "[eat] cancelled: " + reason + ", corpse kept.");
             }
         }
 
@@ -453,7 +453,7 @@ namespace FleshEater
             {
                 if (!(player.CurrentState is IdlePlayerState))
                 {
-                    Plugin.Debug("[eat] 当前不是静止状态，跳过原生放置动作（不影响进食）。");
+                    Plugin.Debug("[eat] not idle right now, skipping the native plant animation (harmless).");
                     return;
                 }
 
@@ -466,13 +466,13 @@ namespace FleshEater
                 _plantCallback = OnPlantFinished;
                 state.Plant(true, false, _duration, _plantCallback);
                 _planted = true;
-                Plugin.Debug("[eat] 已接管原生放置状态 PlantPlayerState（蹲下放置动作）。");
+                Plugin.Debug("[eat] took over the native PlantPlayerState (crouch/plant animation).");
             }
             catch (Exception ex)
             {
                 _planted = false;
                 _plantCallback = null;
-                Plugin.Debug("[eat] 原生放置动作启动失败（不影响进食）: " + ex.Message);
+                Plugin.Debug("[eat] native plant animation failed to start (harmless): " + ex.Message);
             }
         }
 
@@ -539,7 +539,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[eat] 取消放置动作失败: " + ex.Message);
+                Plugin.Debug("[eat] cancelling the plant animation failed: " + ex.Message);
             }
         }
 
@@ -604,7 +604,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[eat] 锁定动作失败: " + ex.Message);
+                Plugin.Debug("[eat] locking the action failed: " + ex.Message);
             }
         }
 
@@ -617,7 +617,7 @@ namespace FleshEater
                 if (!_warnedRestore)
                 {
                     _warnedRestore = true;
-                    Plugin.Print("[eat] 这个 EFT build 上 ChangeEnergy/ChangeHydration 不可用，吃下去不会回能量。");
+                    Plugin.Print("[eat] ChangeEnergy/ChangeHydration unavailable on this EFT build; eating restores nothing.");
                 }
 
                 return;
@@ -630,7 +630,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Print("[eat] 结算失败: " + ex);
+                Plugin.Print("[eat] payout failed: " + ex);
             }
         }
 
@@ -676,7 +676,7 @@ namespace FleshEater
         private static string DescribeTier(Corpse corpse)
         {
             var role = CorpseTierMap.TryGetRole(corpse);
-            return role.HasValue ? role.Value.ToString() : "未知";
+            return role.HasValue ? role.Value.ToString() : "unknown";
         }
 
         private static void RemoveCorpse(Corpse corpse)
@@ -704,7 +704,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[eat] 停尸布娃娃失败（继续清理）: " + ex.Message);
+                Plugin.Debug("[eat] freezing the ragdoll failed (continuing cleanup): " + ex.Message);
             }
 
             var gameWorld = Singleton<GameWorld>.Instance;
@@ -743,7 +743,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Print("[eat] GameWorld.DestroyLoot 失败，退回 Destroy: " + ex.Message);
+                Plugin.Print("[eat] GameWorld.DestroyLoot failed, falling back to Destroy: " + ex.Message);
             }
 
             Destroy(corpse.gameObject);

@@ -111,7 +111,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[blood] 资源扫描异常: " + ex.Message);
+                Plugin.Debug("[blood] scan failed: " + ex.Message);
             }
 
             return false;
@@ -156,7 +156,7 @@ namespace FleshEater
                         // 宁可跳过这张贴花，也不要把整张图集铺到地上变成一格格的网格。
                         if (verbose)
                         {
-                            Plugin.Debug($"[blood] 跳过贴花 {tex.name}：取不到有效图集格子");
+                            Plugin.Debug($"[blood] skip decal {tex.name}: no usable atlas cell");
                         }
 
                         continue;
@@ -165,7 +165,7 @@ namespace FleshEater
                     var score = 3 + PreferScore(name);
                     if (verbose)
                     {
-                        Plugin.Debug($"[blood] 贴花候选 {tex.name} {tex.width}x{tex.height} uv=({uv.x:F3},{uv.y:F3},{uv.width:F3},{uv.height:F3}) score={score}");
+                        Plugin.Debug($"[blood] decal candidate {tex.name} {tex.width}x{tex.height} uv=({uv.x:F3},{uv.y:F3},{uv.width:F3},{uv.height:F3}) score={score}");
                     }
 
                     if (score > bestScore)
@@ -233,7 +233,7 @@ namespace FleshEater
                 var score = 1 + PreferScore(name);
                 if (verbose)
                 {
-                    Plugin.Debug($"[blood] 贴图候选 {tex.name} {tex.width}x{tex.height} score={score}");
+                    Plugin.Debug($"[blood] texture candidate {tex.name} {tex.width}x{tex.height} score={score}");
                 }
 
                 if (score > bestTexScore)
@@ -266,7 +266,7 @@ namespace FleshEater
                 {
                     if (verbose)
                     {
-                        Plugin.Debug($"[blood] 由材质 {mat.name} 取得贴图 {tex.name}");
+                        Plugin.Debug($"[blood] texture {tex.name} via material {mat.name}");
                     }
 
                     skin = new BloodSkin { Texture = tex, Uv = AutoCell(tex), Name = tex.name };
@@ -310,7 +310,7 @@ namespace FleshEater
             }
 
             _reported = true;
-            Plugin.Print($"[blood] 使用游戏原版血贴图: {skin.Name}");
+            Plugin.Print($"[blood] using game blood texture: {skin.Name}");
         }
 
         private static int PreferScore(string lowerName)
@@ -431,7 +431,7 @@ namespace FleshEater
 
                 if (Plugin.VerboseLog != null && Plugin.VerboseLog.Value)
                 {
-                    Plugin.Debug($"[blood] 自动裁切 {tex.name} 图集格子 uv=({rect.x:F3},{rect.y:F3},{rect.width:F3},{rect.height:F3}) 覆盖={bestArea * 100f / (n * n):F1}%");
+                    Plugin.Debug($"[blood] auto-cropped {tex.name} cell uv=({rect.x:F3},{rect.y:F3},{rect.width:F3},{rect.height:F3}) coverage={bestArea * 100f / (n * n):F1}%");
                 }
 
                 return rect;
@@ -440,7 +440,7 @@ namespace FleshEater
             {
                 if (Plugin.VerboseLog != null && Plugin.VerboseLog.Value)
                 {
-                    Plugin.Debug("[blood] 自动裁切失败，退回整图: " + ex.Message);
+                    Plugin.Debug("[blood] auto-crop failed, using the whole texture: " + ex.Message);
                 }
 
                 return new Rect(0f, 0f, 1f, 1f);

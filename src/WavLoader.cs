@@ -31,7 +31,7 @@ namespace FleshEater
                 {
                     if (stream == null)
                     {
-                        Plugin.Debug("[audio] 内嵌音频缺失: " + resource);
+                        Plugin.Debug("[audio] embedded clip missing: " + resource);
                         return null;
                     }
 
@@ -53,7 +53,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[audio] 内嵌音频加载失败(" + name + "): " + ex.Message);
+                Plugin.Debug("[audio] embedded clip load failed(" + name + "): " + ex.Message);
                 return null;
             }
         }

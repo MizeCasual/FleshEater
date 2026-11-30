@@ -104,7 +104,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Print("[hud] 自造 EventStatePanel 启动失败，退化到别的显示: " + ex.Message);
+                Plugin.Print("[hud] self-built EventStatePanel failed, degrading: " + ex.Message);
                 _failed = true;
                 return false;
             }
@@ -124,7 +124,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[hud] 关闭自造 EventStatePanel 失败: " + ex.Message);
+                Plugin.Debug("[hud] closing the self-built EventStatePanel failed: " + ex.Message);
             }
         }
 
@@ -158,12 +158,12 @@ namespace FleshEater
 
                 _panel = Build(_canvasGo.transform, font);
 
-                Plugin.Print("[hud] 已自造 EventStatePanel（实验模式，只有素色进度条）。");
+                Plugin.Print("[hud] self-built EventStatePanel ready (experimental, plain bar only).");
                 return _panel;
             }
             catch (Exception ex)
             {
-                Plugin.Print("[hud] 自造 EventStatePanel 构建失败: " + ex.Message);
+                Plugin.Print("[hud] building the self-built EventStatePanel failed: " + ex.Message);
                 return null;
             }
         }
@@ -191,7 +191,7 @@ namespace FleshEater
                 _inactiveColor == null || _activeColor == null || _dateTime == null ||
                 _infoPanel == null || _uiParent == null)
             {
-                throw new MissingFieldException("EventStatePanel 的序列化字段与预期不符");
+                throw new MissingFieldException("EventStatePanel serialized fields do not match the expected set");
             }
         }
 
@@ -407,7 +407,7 @@ namespace FleshEater
                 }
                 catch (System.Exception ex)
                 {
-                    Plugin.Debug("[hud] 换局清理异常: " + ex.Message);
+                    Plugin.Debug("[hud] raid-change cleanup failed: " + ex.Message);
                 }
             }
 

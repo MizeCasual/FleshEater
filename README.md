@@ -1,4 +1,4 @@
-# FleshEater · v1.0
+# FleshEater · v1.0.1
 
 **塔科夫食尸鬼**
 

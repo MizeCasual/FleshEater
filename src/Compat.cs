@@ -103,7 +103,7 @@ namespace FleshEater
                 // ── 血泊 / 音效 ─────────────────────────────────────────────
                 // 注意：AudioClip.Create 有三个重载，用 GetMethod(name, flags) 会抛
                 // AmbiguousMatchException，之前整个探测就是在这里炸掉的（日志里
-                // [compat] 探测过程异常（不影响使用）: Ambiguous match found.），
+                // [compat] probe threw (harmless): Ambiguous match found.），
                 // 于是后面的日志一行都没打出来。改成按名字扫一遍重载。
                 CanSpawnBlood = SafeBool(() => Shader.Find("Sprites/Default") != null || Shader.Find("Standard") != null, true);
                 CanPlaySound = SafeBool(() => typeof(AudioClip).GetMethods(Any).Any(m => m.Name == "Create"), true);
@@ -113,13 +113,13 @@ namespace FleshEater
             catch (Exception ex)
             {
                 // 探测自己炸了也不能连累加载。
-                Plugin.Print("[compat] 探测过程异常（不影响使用）: " + ex.Message);
+                Plugin.Print("[compat] probe threw (harmless): " + ex.Message);
             }
         }
 
         private static void Log()
         {
-            Plugin.Print("[compat] ===== FleshEater API 探测 =====");
+            Plugin.Print("[compat] ===== FleshEater API probe =====");
             Plugin.Print("[compat] game build   : " + GameBuild + " / spt client: " + SptBuild);
             Plugin.Print("[compat] interact     : " + F(CanInteract));
             Plugin.Print("[compat] classify     : " + F(CanClassify));
@@ -131,28 +131,28 @@ namespace FleshEater
 
             if (!CanInteract)
             {
-                Plugin.Print("[compat] 严重：InteractionContextHelper.GetAvailableActions(GamePlayerOwner, LootItem) 不匹配，"
-                             + "食尸选项不会出现。这个 EFT build 与 mod 编写时不同，请把上面这行 build 反馈。");
+                Plugin.Print("[compat] FATAL: InteractionContextHelper.GetAvailableActions(GamePlayerOwner, LootItem) not found; "
+                             + "the Eat option will not appear. This EFT build differs from the one this mod was written against; please report the build line above.");
             }
 
             if (!CanRestore)
             {
-                Plugin.Print("[compat] 警告：ActiveHealthController.ChangeEnergy/ChangeHydration 不匹配，吃下去不会回能量。");
+                Plugin.Print("[compat] WARN: ActiveHealthController.ChangeEnergy/ChangeHydration not found; eating will not restore anything.");
             }
 
             if (!CanRemoveCorpse)
             {
-                Plugin.Print("[compat] 警告：GameWorld.DestroyLoot(IKillable) 不匹配，吃完尸体不会消失。");
+                Plugin.Print("[compat] WARN: GameWorld.DestroyLoot(IKillable) not found; corpses will not disappear after eating.");
             }
 
             if (!CanShowProgress)
             {
-                Plugin.Print("[compat] 进度条降级：拿不到 EventStatePanel.StartAction，改用自建条。");
+                Plugin.Print("[compat] progress bar degraded: EventStatePanel.StartAction unavailable, using the built-in bar.");
             }
 
             if (!CanClassify)
             {
-                Plugin.Print("[compat] 分类降级：拿不到 AI 标签，按阵营（Usec/Bear=PMC，其余=Scav）结算。");
+                Plugin.Print("[compat] tier degraded: no AI role available, settling by side (Usec/Bear = PMC, others = Scav).");
             }
         }
 

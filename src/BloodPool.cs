@@ -37,7 +37,7 @@ namespace FleshEater
             }
             catch (System.Exception ex)
             {
-                Plugin.Debug("[blood] 换局清理异常: " + ex.Message);
+                Plugin.Debug("[blood] raid-change cleanup failed: " + ex.Message);
             }
         }
 
@@ -87,7 +87,7 @@ namespace FleshEater
             }
             catch (System.Exception ex)
             {
-                Plugin.Debug("[blood] 预生成失败: " + ex.Message);
+                Plugin.Debug("[blood] prewarm failed: " + ex.Message);
             }
         }
 
@@ -199,7 +199,7 @@ namespace FleshEater
             }
             catch (System.Exception ex)
             {
-                Plugin.Debug("[blood] 喷血粒子失败: " + ex.Message);
+                Plugin.Debug("[blood] burst particles failed: " + ex.Message);
             }
         }
 
@@ -273,7 +273,7 @@ namespace FleshEater
                 if (!_warned)
                 {
                     _warned = true;
-                    Plugin.Print("[blood] 未找到可用 shader，血泊生成被跳过。");
+                    Plugin.Print("[blood] no usable shader, blood pool skipped.");
                 }
 
                 return;
@@ -367,12 +367,12 @@ namespace FleshEater
             if (!_logged)
             {
                 _logged = true;
-                Plugin.Print($"[blood] 血泊已生成：贴图={skin.Name} uv=({uv.x:F3},{uv.y:F3},{uv.width:F3},{uv.height:F3}) " +
-                             $"shader={material.shader.name} 尺寸={size:F2} 位置={surfacePoint}");
+                Plugin.Print($"[blood] pool spawned: texture={skin.Name} uv=({uv.x:F3},{uv.y:F3},{uv.width:F3},{uv.height:F3}) " +
+                             $"shader={material.shader.name} size={size:F2} at {surfacePoint}");
             }
             else
             {
-                Plugin.Debug($"[blood] 血泊生成于 {surfacePoint}，尺寸 {size:F2}，贴图 {skin.Name}");
+                Plugin.Debug($"[blood] pool at {surfacePoint}, size {size:F2}, texture {skin.Name}");
             }
         }
 
@@ -419,7 +419,7 @@ namespace FleshEater
                     }
 
                     _materialTexture = texture;
-                    Plugin.Debug("[blood] 材质贴图切换为: " + texture.name);
+                    Plugin.Debug("[blood] material texture switched to: " + texture.name);
                 }
 
                 return _material;
@@ -520,7 +520,7 @@ namespace FleshEater
                 var shader = Shader.Find(name);
                 if (shader != null && shader.isSupported)
                 {
-                    Plugin.Debug("[blood] 使用 shader: " + name);
+                    Plugin.Debug("[blood] shader: " + name);
                     return shader;
                 }
             }

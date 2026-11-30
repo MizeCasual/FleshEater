@@ -166,7 +166,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[tier] 读取 ObservedPlayer 标签失败: " + ex.Message);
+                Plugin.Debug("[tier] reading the ObservedPlayer role failed: " + ex.Message);
             }
         }
 

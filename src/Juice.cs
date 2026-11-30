@@ -58,7 +58,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[juice] 镜头震动失败: " + ex.Message);
+                Plugin.Debug("[juice] camera shake failed: " + ex.Message);
             }
         }
 
@@ -79,7 +79,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[juice] 屏幕红晕失败: " + ex.Message);
+                Plugin.Debug("[juice] screen flash failed: " + ex.Message);
             }
         }
     }
@@ -156,7 +156,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[juice] 红晕画布创建失败: " + ex.Message);
+                Plugin.Debug("[juice] creating the flash canvas failed: " + ex.Message);
                 _image = null;
             }
         }

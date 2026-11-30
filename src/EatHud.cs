@@ -70,7 +70,7 @@ namespace FleshEater
             catch (System.Exception ex)
             {
                 // HUD 出问题不能连累游戏本身的战局流程：吞掉异常，吃照吃。
-                Plugin.Print("[hud] 显示进度条失败（已忽略）: " + ex.Message);
+                Plugin.Print("[hud] showing the bar failed (ignored): " + ex.Message);
             }
         }
 
@@ -152,7 +152,7 @@ namespace FleshEater
             }
             catch (System.Exception ex)
             {
-                Plugin.Print("[hud] 收起进度条失败（已忽略）: " + ex.Message);
+                Plugin.Print("[hud] hiding the bar failed (ignored): " + ex.Message);
             }
         }
 
@@ -177,7 +177,7 @@ namespace FleshEater
                 }
                 catch (Exception ex)
                 {
-                    Plugin.Debug("[hud] 关闭原生 EventStatePanel 失败: " + ex.Message);
+                    Plugin.Debug("[hud] closing the native EventStatePanel failed: " + ex.Message);
                 }
             }
 
@@ -193,7 +193,7 @@ namespace FleshEater
                 }
                 catch (Exception ex)
                 {
-                    Plugin.Debug("[hud] 关闭 ObjectivesPanel 失败: " + ex.Message);
+                    Plugin.Debug("[hud] closing the ObjectivesPanel failed: " + ex.Message);
                 }
 
                 _objectivesOwner = null;
@@ -245,7 +245,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Print("[hud] 原生 EventStatePanel 启动失败: " + ex.Message);
+                Plugin.Print("[hud] starting the native EventStatePanel failed: " + ex.Message);
                 _statePanel = null;
                 _nativeActive = false;
                 _nextProbe = 0f;
@@ -319,7 +319,7 @@ namespace FleshEater
             if (!_missingLogged)
             {
                 _missingLogged = true;
-                Plugin.Print("[hud] GameUI 还没就绪，先用备用显示并继续重试。");
+                Plugin.Print("[hud] GameUI not ready yet, using the fallback display and retrying.");
             }
         }
 
@@ -360,7 +360,7 @@ namespace FleshEater
 
                 if (startAction == null || showGo == null || label == null)
                 {
-                    Plugin.Print("[hud] EventStatePanel 反射签名不符，改用备用显示。");
+                    Plugin.Print("[hud] EventStatePanel reflection signature mismatch, using the fallback display.");
                     return false;
                 }
 
@@ -374,12 +374,12 @@ namespace FleshEater
                 _activeColorField = activeColor;
                 _statePanel = panel;
 
-                Plugin.Print($"[hud] 已从 GameUI.EventStatePanel 取到动作进度条（进度条 + 剩余 MM:SS.d）。");
+                Plugin.Print($"[hud] got the action bar from GameUI.EventStatePanel (bar + remaining MM:SS.d).");
                 return true;
             }
             catch (Exception ex)
             {
-                Plugin.Debug("[hud] 获取 EventStatePanel 失败: " + ex.Message);
+                Plugin.Debug("[hud] getting the EventStatePanel failed: " + ex.Message);
                 return false;
             }
         }
@@ -398,13 +398,13 @@ namespace FleshEater
                 _showObjectives = AccessTools.Method(typeof(GamePlayerOwner), "ShowObjectivesPanel", new[] { typeof(string), typeof(float) });
                 if (_showObjectives == null)
                 {
-                    Plugin.Debug("[hud] 未找到 GamePlayerOwner.ShowObjectivesPanel。");
+                    Plugin.Debug("[hud] GamePlayerOwner.ShowObjectivesPanel not found.");
                 }
 
                 _closeObjectives = AccessTools.Method(typeof(GamePlayerOwner), "CloseObjectivesPanel");
                 if (_closeObjectives == null)
                 {
-                    Plugin.Debug("[hud] 未找到 GamePlayerOwner.CloseObjectivesPanel。");
+                    Plugin.Debug("[hud] GamePlayerOwner.CloseObjectivesPanel not found.");
                 }
             }
 
@@ -418,12 +418,12 @@ namespace FleshEater
                 _showObjectives.Invoke(owner, new object[] { Plugin.ActionText + " {0:F1}", duration });
                 _objectivesOwner = owner;
                 _objectivesActive = true;
-                Plugin.Debug("[hud] 使用原生 ObjectivesPanel 倒计时。");
+                Plugin.Debug("[hud] using the native ObjectivesPanel countdown.");
                 return true;
             }
             catch (Exception ex)
             {
-                Plugin.Print("[hud] ObjectivesPanel 调用失败，改用自建进度条: " + ex.Message);
+                Plugin.Print("[hud] ObjectivesPanel call failed, using the built-in bar: " + ex.Message);
                 _showObjectives = null;
                 return false;
             }
@@ -518,7 +518,7 @@ namespace FleshEater
             }
             catch (Exception ex)
             {
-                Plugin.Print("[hud] 进度条创建失败: " + ex.Message);
+                Plugin.Print("[hud] creating the bar failed: " + ex.Message);
                 _root = null;
             }
         }

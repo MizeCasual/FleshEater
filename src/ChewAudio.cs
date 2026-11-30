@@ -61,7 +61,7 @@ namespace FleshEater
                 if (!_warned)
                 {
                     _warned = true;
-                    Plugin.Print("[audio] 内置" + (gulp ? "完成" : "咀嚼") + "音缺失，保持安静。");
+                    Plugin.Print("[audio] built-in " + (gulp ? "finish" : "chew") + " clip missing, staying silent.");
                 }
 
                 return;
@@ -111,13 +111,13 @@ namespace FleshEater
 
                 _gulp = WavLoader.Load("quest_completed");
 
-                Plugin.Print("[audio] 使用 mod 内置原版音：" +
-                             (_chew != null ? "咀嚼 " + _chew.Length + " 组" : "咀嚼缺失") +
-                             (_gulp != null ? " / 完成 quest_completed" : " / 完成音缺失"));
+                Plugin.Print("[audio] using built-in vanilla clips: " +
+                             (_chew != null ? "chew " + _chew.Length + " clips" : "chew missing") +
+                             (_gulp != null ? " / finish quest_completed" : " / finish clip missing"));
             }
             catch (Exception ex)
             {
-                Plugin.Print("[audio] 加载内置音频失败: " + ex.Message);
+                Plugin.Print("[audio] built-in audio load failed: " + ex.Message);
             }
         }
 

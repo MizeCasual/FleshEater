@@ -26,7 +26,7 @@ namespace FleshEater
                 if (!_warned)
                 {
                     _warned = true;
-                    Plugin.Print("[input] 未取到交互键绑定，暂时按默认 F 键判断按住。");
+                    Plugin.Print("[input] interact key binding not captured yet, assuming F.");
                 }
 
                 return Input.GetKey(KeyCode.F);
@@ -105,7 +105,7 @@ namespace FleshEater
                 names += code + " ";
             }
 
-            Plugin.Print("[input] 交互键绑定: " + names.Trim());
+            Plugin.Print("[input] interact key binding: " + names.Trim());
         }
 
         private static readonly AccessTools.FieldRef<InputSource, List<KeyCode>> KeyCodeRef =
