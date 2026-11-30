@@ -1,0 +1,22 @@
+# 构建产物
+bin/
+obj/
+dist/
+tmp/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# 本地分析产物 / 第三方参考源码 / 拆包出来的东西，不属于 mod 本体
+notes/
+tools/DumpTypes/bin/
+tools/DumpTypes/obj/
+tools/DumpTypes/*.txt
+tools/*.txt
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
