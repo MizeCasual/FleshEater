@@ -10,7 +10,8 @@ namespace FleshEater
     /// 食尸 Mod v1.0 —— 在尸体上额外提供「食尸」互动。
     /// 核心链路：互动注入 -> 锁动作硬直 -> 按 AI 标签结算能量/水分 -> 销毁尸体 -> 原地留血泊。
     /// </summary>
-    [BepInPlugin(Guid, "FleshEater", Version)]
+    // Forge 规则：插件显示名必须是「用户名-Mod名」，只允许字母、数字和单个连字符。
+    [BepInPlugin(Guid, "Casual-FleshEater", Version)]
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.casual.flesheater";
