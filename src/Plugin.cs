@@ -15,7 +15,7 @@ namespace FleshEater
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.casual.flesheater";
-        public const string Version = "1.0.1";
+        public const string Version = "1.0.2";
 
         internal static ManualLogSource Log;
 

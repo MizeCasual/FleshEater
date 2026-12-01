@@ -1,14 +1,21 @@
 using System;
 using System.Collections.Generic;
+using Comfort.Common;
+using EFT;
 using UnityEngine;
 
 namespace FleshEater
 {
     /// <summary>
-    /// 咀嚼 / 吞咽音 —— 全部用打包进 DLL 的原版 wav（EmbeddedResource），不再现场读游戏资源。
+    /// 咀嚼 / 吞咽音 —— 全部用打包进 DLL 的原版 wav（EmbeddedResource），不现场读游戏资源。
     ///
     /// 内嵌片段与游戏原版同源：干粮单口 / 瓶装单口 / 果汁单口（咀嚼）+ quest_completed（完成音）。
-    /// 这样换版本、资源没加载、字段改名都不影响发声，也彻底没有「采集失败 → 整局静音」的路径。
+    ///
+    /// 换局存活（1.0.2 修复）：战局结束会执行 Resources.UnloadUnusedAssets，运行时用
+    /// AudioClip.Create 造出来的 clip 以及从战局 AudioSource 借来的 mixer group 都可能被回收，
+    /// 表现就是「打完一局之后再也听不到声音」。这里每局校验一次：
+    ///   * clip 变成伪 null → 丢掉重新从内嵌资源解一遍；
+    ///   * mixer group 变成伪 null → 重新从场景里借一个，借不到就退回默认输出（好歹能响）。
     /// </summary>
     internal static class ChewAudio
     {
@@ -18,6 +25,7 @@ namespace FleshEater
         private static AudioSource _source;
         private static bool _init;
         private static bool _warned;
+        private static object _world;
         private static readonly System.Random Rng = new System.Random(20261125);
 
         internal static void PlayChew(Vector3 position)
@@ -38,13 +46,38 @@ namespace FleshEater
 
         private static void Play(Vector3 position, bool gulp, float volume)
         {
+            // 音效是「锦上添花」，绝不允许它把 Finish() 的结算流程带崩。
+            try
+            {
+                PlayInternal(position, gulp, volume);
+            }
+            catch (Exception ex)
+            {
+                if (!_warned)
+                {
+                    _warned = true;
+                    Plugin.Print("[audio] playback failed, muted for this session: " + ex.Message);
+                }
+            }
+        }
+
+        private static void PlayInternal(Vector3 position, bool gulp, float volume)
+        {
             var source = EnsureSource();
             if (source == null)
             {
                 return;
             }
 
+            RefreshForRaid();
             Init();
+
+            // 上一条命里 clip 可能已经被 UnloadUnusedAssets 干掉；伪 null 不会抛，只会静音。
+            if (!ClipsAlive())
+            {
+                ResetClips();
+                Init();
+            }
 
             AudioClip clip;
             if (gulp)
@@ -74,17 +107,96 @@ namespace FleshEater
             source.PlayOneShot(clip, volume);
         }
 
-        /// <summary>
-        /// 懒加载内嵌的原版 wav。咀嚼三组按权重抽：干粮单口 3、瓶装单口 2、果汁单口 2（用户 2026-11-25 定）。
-        /// </summary>
-        private static void Init()
+        /// <summary>每局开局校验一次：mixer group 被回收就重借，clip 被回收就重新解包。</summary>
+        private static void RefreshForRaid()
         {
-            if (_init)
+            object world;
+            try
             {
+                world = Singleton<GameWorld>.Instance;
+            }
+            catch
+            {
+                world = null;
+            }
+
+            if (ReferenceEquals(world, _world))
+            {
+                // 同一局里也要防：group 突然被销毁（换场景主界面 ↔ 战局）。
+                if (_source != null && _source.outputAudioMixerGroup == null)
+                {
+                    _source.outputAudioMixerGroup = FindMixerGroup();
+                }
+
                 return;
             }
 
-            _init = true;
+            _world = world;
+
+            var rebound = false;
+            if (_source != null && _source.outputAudioMixerGroup == null)
+            {
+                _source.outputAudioMixerGroup = FindMixerGroup();
+                rebound = true;
+            }
+
+            var alive = ClipsAlive();
+            if (!alive)
+            {
+                ResetClips();
+            }
+
+            // 每局一行诊断：出「没声音」时凭这行就能分清是 clip、总线还是门槛（Listener）的问题。
+            Plugin.Debug("[audio] raid audio state: clips=" + (alive ? "alive" : "collected") +
+                         " mixer=" + (_source != null && _source.outputAudioMixerGroup != null ? "ok" : "default") +
+                         (rebound ? " (rebound)" : "") +
+                         " listenerVolume=" + AudioListener.volume.ToString("F2") +
+                         " listenerPause=" + AudioListener.pause);
+        }
+
+        private static bool ClipsAlive()
+        {
+            if (_gulp == null)
+            {
+                return false;
+            }
+
+            if (_chew == null || _chew.Length == 0)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < _chew.Length; i++)
+            {
+                if (_chew[i] == null)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static void ResetClips()
+        {
+            _init = false;
+            _warned = false;
+            _chew = null;
+            _chewWeight = null;
+            _gulp = null;
+        }
+
+        /// <summary>
+        /// 懒加载内嵌的原版 wav。咀嚼三组按权重抽：干粮单口 3、瓶装单口 2、果汁单口 2。
+        /// 注意 _init 只在成功解完之后才置 true —— 中途抛异常要允许下次重试，
+        /// 否则一次失败就是整局（乃至整场游戏）静音。
+        /// </summary>
+        private static void Init()
+        {
+            if (_init && ClipsAlive())
+            {
+                return;
+            }
 
             try
             {
@@ -103,21 +215,29 @@ namespace FleshEater
                     }
                 }
 
-                if (chew.Count > 0)
-                {
-                    _chew = chew.ToArray();
-                    _chewWeight = w.ToArray();
-                }
-
+                _chew = chew.Count > 0 ? chew.ToArray() : null;
+                _chewWeight = chew.Count > 0 ? w.ToArray() : null;
                 _gulp = WavLoader.Load("quest_completed");
 
-                Plugin.Print("[audio] using built-in vanilla clips: " +
-                             (_chew != null ? "chew " + _chew.Length + " clips" : "chew missing") +
-                             (_gulp != null ? " / finish quest_completed" : " / finish clip missing"));
+                if (_chew != null && _gulp != null)
+                {
+                    _init = true;
+                    _warned = false;
+                    Plugin.Print("[audio] using built-in vanilla clips: chew " + _chew.Length +
+                                 " clips / finish quest_completed");
+                }
+                else
+                {
+                    _init = false;
+                    Plugin.Print("[audio] built-in clip load incomplete (" +
+                                 (_chew != null ? "chew ok" : "chew missing") + ", " +
+                                 (_gulp != null ? "finish ok" : "finish missing") + "), will retry.");
+                }
             }
             catch (Exception ex)
             {
-                Plugin.Print("[audio] built-in audio load failed: " + ex.Message);
+                _init = false;
+                Plugin.Print("[audio] built-in audio load failed, will retry: " + ex.Message);
             }
         }
 

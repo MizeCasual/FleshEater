@@ -1,4 +1,4 @@
-# FleshEater · v1.0.1
+# FleshEater · v1.0.2
 
 **塔科夫食尸鬼**
 
@@ -108,3 +108,9 @@ Boss 判定走 `WildSpawnType`（`IsBoss`），读不到标签按阵营兜底。
 EFT 1.0 / SPT 4.1.6 / BepInEx 5.4.23.5。启动时自动探测用到的 EFT API，缺项降级并写进 `BepInEx/LogOutput.log` 的 `[compat]` 行，不会因为换了小版本就起不来。
 
 音效已内置（取自游戏本体、随 mod 打包，不吃外部文件）；血泊默认用**游戏原版血贴图**，拿不到时退回内置程序化血斑。想强制用程序化就把 `3.Visual/UseGameBloodTexture` 改成 `false`。
+
+### 更新日志 / Changelog
+
+- **1.0.2** — fixed sound disappearing after a raid: clips and the audio bus are re-created per raid, with retry. / 修「打完一局后没有音效」：换局重建被回收的音频与总线，失败自动重试。
+- **1.0.1** — full bilingual UI and logs (`1.General/Language`). / 界面与日志全量中英双语。
+- **1.0.0** — first release. / 首发。
